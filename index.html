@@ -29,7 +29,7 @@
   .btns{display:flex;gap:8px;flex-wrap:wrap}
   .stat{color:var(--mut);margin:8px 2px}
   .tw{background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow-x:auto}
-  table{width:100%;border-collapse:collapse;min-width:900px}
+  table{width:100%;border-collapse:collapse;min-width:640px}
   th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
   tr.fr th{background:var(--fr);padding:8px 8px 6px;font-weight:400;cursor:default}
   tr.fr input,tr.fr select{width:100%;padding:5px 7px;font-size:13px;min-width:90px}
@@ -54,7 +54,7 @@
   <div class="top">
     <div>
       <h1>Dokumentasi KPP November</h1>
-      <div class="sub">Data langsung dari Google Sheets (kolom A, B, C, N, U, V, W)</div>
+      <div class="sub">Data langsung dari Google Sheets</div>
     </div>
     <div class="seg" id="theme" role="group" aria-label="Mode tampilan">
       <button data-t="light">☀️ Terang</button>
@@ -64,7 +64,7 @@
   </div>
 
   <div class="bar">
-    <div class="f"><label for="q">Cari (kolom N)</label>
+    <div class="f"><label for="q">Cari (Link Dokumentasi KPP NOV)</label>
       <input id="q" type="search" placeholder="Contoh: BB - Toko berkat KPP" autocomplete="off"></div>
     <div class="f" style="flex:0 1 220px;min-width:170px"><label for="sc">Urutkan berdasarkan</label>
       <select id="sc"></select></div>
@@ -87,7 +87,7 @@
         <tr class="fr" id="frow"></tr>
         <tr class="hd" id="head"></tr>
       </thead>
-      <tbody id="body"><tr><td class="msg" colspan="7">Memuat data…</td></tr></tbody>
+      <tbody id="body"><tr><td class="msg" colspan="4">Memuat data…</td></tr></tbody>
     </table>
   </div>
 </div>
@@ -96,8 +96,8 @@
 const SHEET_ID = "1EVE1BFqJggkbE9TUoyK1f_CUZHkqKaKdJMlFJKBTwn4";
 const GID = "488734098";
 const URL_DATA = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${GID}&headers=1&tq=` +
-                 encodeURIComponent("select A,B,C,N,U,V,W,O");
-const DEFAULT_HEAD = ["Timestamp","Kolom B","Kolom C","Kolom N","Kolom U","Kolom V","Kolom W"];
+                 encodeURIComponent("select A,B,C,N,M");
+const DEFAULT_HEAD = ["Timestamp","REGION","NAMA TOKO","Link Dokumentasi KPP NOV"];
 
 let heads = DEFAULT_HEAD.slice(), rows = [], sortCol = -1, sortDir = 1;
 const $ = id => document.getElementById(id);
@@ -121,7 +121,7 @@ const isoDate = s => { const m=String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
 const ts = s => { const m=String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s*(\d+):(\d+):(\d+)/); return m?new Date(m[3],m[2]-1,m[1],m[4],m[5],m[6]).getTime():0; };
 
 /* ---------- Filter di atas kolom ---------- */
-const F = {a:"", b:"", c:"", n:"", u:"", v:"0", w:""};
+const F = {a:"", b:"", c:"", n:""};
 function buildFilterRow(){
   const uniq = i => [...new Set(rows.map(r=>r[i]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"}));
   const sel = (k,vals) => `<select data-k="${k}"><option value="">Semua</option>${vals.map(v=>`<option${F[k]===v?" selected":""}>${esc(v)}</option>`).join("")}</select>`;
@@ -129,10 +129,7 @@ function buildFilterRow(){
     `<input data-k="a" type="date" value="${esc(F.a)}" title="Filter tanggal">`,
     sel("b",uniq(1)),
     `<input data-k="c" type="search" placeholder="Cari…" value="${esc(F.c)}">`,
-    `<input data-k="n" type="search" placeholder="Cari…" value="${esc(F.n)}">`,
-    `<select data-k="u"><option value="">Semua</option><option value="ada"${F.u==="ada"?" selected":""}>Ada file</option><option value="kosong"${F.u==="kosong"?" selected":""}>Kosong</option></select>`,
-    `<select data-k="v">${[["0","Semua"],["100","100%"],["80","≥ 80%"],["60","≥ 60%"]].map(([v,t])=>`<option value="${v}"${F.v===v?" selected":""}>${t}</option>`).join("")}</select>`,
-    sel("w",uniq(6))
+    `<input data-k="n" type="search" placeholder="Cari…" value="${esc(F.n)}">`
   ].map(h=>`<th>${h}</th>`).join("");
   $("frow").querySelectorAll("[data-k]").forEach(el=>{
     el.addEventListener(el.tagName==="SELECT"||el.type==="date"?"change":"input",()=>{
@@ -167,21 +164,17 @@ $("sd").onclick=()=>{ sortDir=-sortDir; renderHead(); render(); };
 
 function filtered(){
   const lc = s => s.trim().toLowerCase();
-  const c=lc(F.c), n=lc(F.n), v=+F.v;
+  const c=lc(F.c), n=lc(F.n);
   let out = rows.filter(r =>
     (!F.a || isoDate(r[0])===F.a) &&
     (!F.b || r[1]===F.b) &&
     (!c || r[2].toLowerCase().includes(c)) &&
-    (!n || r[3].toLowerCase().includes(n)) &&
-    (!F.u || (F.u==="ada" ? r[4].trim()!=="" : r[4].trim()==="")) &&
-    pct(r[5])>=v &&
-    (!F.w || r[6]===F.w)
-  );
+    (!n || r[3].toLowerCase().includes(n))
+      );
   if(sortCol>=0){
     out = out.slice().sort((x,y)=>{
       const a=x[sortCol], b=y[sortCol];
       if(sortCol===0) return (ts(a)-ts(b))*sortDir;
-      if(sortCol===5) return (pct(a)-pct(b))*sortDir;
       return a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"})*sortDir;
     });
   }
@@ -193,21 +186,28 @@ function hl(text,q){
   if(i<0) return esc(text);
   return esc(text.slice(0,i))+"<mark>"+esc(text.slice(i,i+q.length))+"</mark>"+esc(text.slice(i+q.length));
 }
+function resolveLink(v){
+  v=(v||"").trim();
+  if(/^https?:\/\//i.test(v)) return v;
+  if(/^(www\.|docs\.google\.com|drive\.google\.com)/i.test(v)) return "https://"+v;
+  if(/^[A-Za-z0-9_-]{25,}$/.test(v)) return "https://drive.google.com/open?id="+v; // ID file Drive
+  return "";
+}
 function nameLink(r,q){
-  const u=(r[7]||"").trim();
+  const u=resolveLink(r[4]);
   const txt=hl(r[3],q);
-  if(/^https?:\/\//i.test(u)) return `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="Buka link">${txt}</a>`;
-  return txt;
+  if(u) return `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="Buka link">${txt}</a>`;
+  const raw=(r[4]||"").trim();
+  return `<span title="${raw?"Isi sumber link bukan alamat web: "+esc(raw):"Sumber link kosong"}">${txt}</span>`;
 }
 function render(){
   const data=filtered(), q=F.n.trim().toLowerCase(), c=F.c.trim().toLowerCase();
-  $("stat").textContent=`Menampilkan ${data.length} dari ${rows.length} data`;
-  if(!data.length){ $("body").innerHTML='<tr><td class="msg" colspan="7">Tidak ada data yang cocok.</td></tr>'; return; }
+  const noLink=data.filter(r=>!resolveLink(r[4])).length;
+  $("stat").textContent=`Menampilkan ${data.length} dari ${rows.length} data`+(noLink?` · ${noLink} baris tanpa link (sumber link kosong/bukan link)`:"");
+  if(!data.length){ $("body").innerHTML='<tr><td class="msg" colspan="4">Tidak ada data yang cocok.</td></tr>'; return; }
   $("body").innerHTML=data.map(r=>`<tr${newKeys.has(rk(r))?' class="new"':''}>
     <td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${hl(r[2],c)}</td>
-    <td>${nameLink(r,q)}</td><td>${esc(r[4])||'<span style="color:var(--mut)">—</span>'}</td>
-    <td>${esc(r[5])}</td>
-    <td>${r[6]?`<span class="b ${/^ok$/i.test(r[6].trim())?"ok":"cek"}">${esc(r[6])}</span>`:""}</td>
+    <td>${nameLink(r,q)}</td>
   </tr>`).join("");
 }
 
@@ -218,13 +218,13 @@ let newKeys = new Set(), loading = false, firstLoad = true, lastSig = "", timer 
 async function load(silent){
   if(loading) return;
   loading = true;
-  if(!silent) $("body").innerHTML='<tr><td class="msg" colspan="7">Memuat data…</td></tr>';
+  if(!silent) $("body").innerHTML='<tr><td class="msg" colspan="4">Memuat data…</td></tr>';
   try{
     const res=await fetch(URL_DATA+"&_="+Date.now(),{cache:"no-store"});
     const txt=await res.text();
     const json=JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1));
     if(json.status==="error") throw new Error(json.errors?.[0]?.detailed_message||"Gagal membaca sheet");
-    const newHeads=json.table.cols.slice(0,7).map((c,i)=>c.label&&c.label.trim()?c.label.trim():DEFAULT_HEAD[i]);
+    const newHeads=DEFAULT_HEAD.slice();
     const newRows=json.table.rows.map(r=>[...DEFAULT_HEAD,"O"].map((_,i)=>cell(r.c[i]))).filter(r=>r.some(v=>v!==""));
 
     let added=0;
@@ -238,7 +238,7 @@ async function load(silent){
     heads=newHeads; rows=newRows;
 
     const uniq=i=>[...new Set(rows.map(r=>r[i]).filter(Boolean))].sort().join("|");
-    const sig=uniq(1)+"#"+uniq(6);
+    const sig=uniq(1);
     if(firstLoad || sig!==lastSig){ buildFilterRow(); lastSig=sig; }
     if(firstLoad || changed){ renderHead(); render(); }
     firstLoad=false;
@@ -247,7 +247,7 @@ async function load(silent){
     if(silent && rows.length){
       setUpd("gagal memperbarui, mencoba lagi…", true);
     }else{
-      $("body").innerHTML=`<tr><td class="msg err" colspan="7">Gagal memuat data: ${esc(e.message)}<br><small>Pastikan sheet dibagikan "Anyone with the link – Viewer" dan kamu terhubung ke internet.</small></td></tr>`;
+      $("body").innerHTML=`<tr><td class="msg err" colspan="4">Gagal memuat data: ${esc(e.message)}<br><small>Pastikan sheet dibagikan "Anyone with the link – Viewer" dan kamu terhubung ke internet.</small></td></tr>`;
       $("stat").textContent=""; setUpd("", true);
     }
   }finally{ loading=false; }
@@ -268,13 +268,13 @@ $("ar").onchange=setAuto;
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden && +$("ar").value>0) load(true); });
 
 $("reset").onclick=()=>{
-  Object.assign(F,{a:"",b:"",c:"",n:"",u:"",v:"0",w:""});
+  Object.assign(F,{a:"",b:"",c:"",n:""});
   $("q").value=""; sortCol=-1; buildFilterRow(); renderHead(); render();
 };
 $("reload").onclick=()=>load(false);
 $("csv").onclick=()=>{
   const q=s=>`"${String(s).replace(/"/g,'""')}"`;
-  const csv=[[...heads,"Link (kolom O)"],...filtered()].map(r=>[...r.slice(0,7),r[7]||""].map(q).join(",")).join("\n");
+  const csv=[[...heads,"URL Link"],...filtered()].map(r=>[...r.slice(0,4),r[4]||""].map(q).join(",")).join("\n");
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
   a.download="dokumentasi-kpp.csv"; a.click();
