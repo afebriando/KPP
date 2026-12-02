@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokumentasi KPP November</title>
+<title>Dashboard Respon</title>
 <style>
   :root{color-scheme:light;--bg:#f5f6f8;--card:#fff;--tx:#1d2330;--mut:#6b7385;--bd:#e2e5ec;--ac:#2563eb;--ok:#15803d;--okbg:#dcfce7;--warn:#b45309;--warnbg:#fef3c7;--hov:#f0f4ff;--fr:#f8f9fc}
   :root[data-theme="dark"]{color-scheme:dark;--bg:#12151c;--card:#1a1f2a;--tx:#e8ebf2;--mut:#98a1b5;--bd:#2b3242;--ac:#6ea0ff;--ok:#6ee7a0;--okbg:#12361f;--warn:#fbbf6a;--warnbg:#3b2a0c;--hov:#222a3b;--fr:#161b25}
@@ -11,21 +11,27 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:20px}
   .wrap{max-width:1250px;margin:0 auto}
-  .top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+  .top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
   h1{font-size:20px;margin:0 0 2px}
   .sub{color:var(--mut)}
   .seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--card)}
   .seg button{border:0;border-radius:0;padding:7px 12px;background:transparent}
   .seg button+button{border-left:1px solid var(--bd)}
   .seg button.on{background:var(--ac);color:#fff}
+  .nav{display:flex;gap:6px;margin-bottom:12px;border-bottom:1px solid var(--bd)}
+  .nav button{border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;background:transparent;padding:9px 16px;font-weight:600;color:var(--mut)}
+  .nav button.on{color:var(--ac);border-bottom-color:var(--ac)}
   .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
   .f{display:flex;flex-direction:column;gap:4px;flex:1;min-width:220px}
+  .f.sm{flex:0 1 190px;min-width:150px}
   label{font-size:12px;color:var(--mut)}
   input,select,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
   input:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
   button{cursor:pointer}
   button:hover{background:var(--hov)}
+  button:disabled{opacity:.5;cursor:default}
   .seg button.on:hover{background:var(--ac)}
+  button.tg.on{background:var(--ac);color:#fff;border-color:var(--ac)}
   .btns{display:flex;gap:8px;flex-wrap:wrap}
   .stat{color:var(--mut);margin:8px 2px}
   .tw{background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow-x:auto}
@@ -52,28 +58,23 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <div>
-      <h1>Dokumentasi KPP November</h1>
-      <div class="sub">Data langsung dari Google Sheets</div>
-    </div>
+    <div><h1 id="ttl"></h1><div class="sub">Data langsung dari Google Sheets</div></div>
     <div class="seg" id="theme" role="group" aria-label="Mode tampilan">
       <button data-t="light">☀️ Terang</button>
       <button data-t="dark">🌙 Gelap</button>
       <button data-t="auto">Otomatis</button>
     </div>
   </div>
+  <div class="nav" id="nav"></div>
 
   <div class="bar">
-    <div class="f"><label for="q">Cari (Link Dokumentasi KPP NOV)</label>
-      <input id="q" type="search" placeholder="Contoh: BB - Toko berkat KPP" autocomplete="off"></div>
-    <div class="f" style="flex:0 1 220px;min-width:170px"><label for="sc">Urutkan berdasarkan</label>
-      <select id="sc"></select></div>
-    <div class="f" style="flex:0 1 190px;min-width:150px"><label for="ar">Perbarui otomatis</label>
-      <select id="ar"><option value="10" selected>⚡ Realtime (10 dtk)</option><option value="30">Tiap 30 detik</option><option value="60">Tiap 1 menit</option><option value="0">Mati</option></select></div>
+    <div class="f"><label for="q" id="ql"></label><input id="q" type="search" autocomplete="off"></div>
+    <div class="f sm" style="flex-basis:220px"><label for="sc">Urutkan berdasarkan</label><select id="sc"></select></div>
+    <div class="btns"><button id="sd" title="Ubah arah urutan">▲ Naik</button></div>
+    <div class="f sm"><label for="ar">Perbarui otomatis</label>
+      <select id="ar"><option value="3" selected>⚡ Secepat mungkin (3 dtk)</option><option value="5">Cepat (5 dtk)</option><option value="10">Realtime (10 dtk)</option><option value="30">Tiap 30 detik</option><option value="60">Tiap 1 menit</option><option value="0">Mati</option></select></div>
     <div class="btns">
-      <button id="sd" title="Ubah arah urutan">▲ Naik</button>
-    </div>
-    <div class="btns">
+      <button id="today" class="tg" title="Tampilkan hanya respon yang masuk hari ini">📅 Hari ini <b id="tc"></b></button>
       <button id="reset">Reset filter</button>
       <button id="reload">Muat ulang</button>
       <button id="csv">Unduh CSV</button>
@@ -81,31 +82,31 @@
   </div>
 
   <div class="stat"><span id="stat"></span> · <span id="upd">belum dimuat</span></div>
-  <div class="tw">
-    <table>
-      <thead>
-        <tr class="fr" id="frow"></tr>
-        <tr class="hd" id="head"></tr>
-      </thead>
-      <tbody id="body"><tr><td class="msg" colspan="4">Memuat data…</td></tr></tbody>
-    </table>
-  </div>
+  <div class="tw"><table>
+    <thead><tr class="fr" id="frow"></tr><tr class="hd" id="head"></tr></thead>
+    <tbody id="body"></tbody>
+  </table></div>
 </div>
 
 <script>
-const SHEET_ID = "1EVE1BFqJggkbE9TUoyK1f_CUZHkqKaKdJMlFJKBTwn4";
-const GID = "488734098";
-const URL_DATA = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${GID}&headers=1&tq=` +
-                 encodeURIComponent("select A,B,C,N,M");
-const DEFAULT_HEAD = ["Timestamp","REGION","NAMA TOKO","Link Dokumentasi KPP NOV"];
+const VIEWS = [
+  { key:"kpp", menu:"Dokumentasi KPP", title:"Dokumentasi KPP November",
+    sheet:"1EVE1BFqJggkbE9TUoyK1f_CUZHkqKaKdJMlFJKBTwn4", gid:"488734098", query:"select A,B,C,N,M",
+    cols:[{name:"Timestamp",type:"date"},{name:"REGION",type:"select"},{name:"NAMA TOKO",type:"text"},{name:"Link Dokumentasi KPP NOV",type:"text",linkFrom:4}],
+    searchCol:3, searchLabel:"Cari (Link Dokumentasi KPP NOV)" },
+  { key:"prg", menu:"Program Harian", title:"Program Harian (PRG AMO)",
+    sheet:"1xBPc0Mj-t51ybKbgHpbuM_sPhfypGzUc65RNLcjr1uU", gid:"1300504165", query:"select *",
+    cols:null, searchCol:null, searchLabel:"Cari (semua kolom)" }
+];
 
-let heads = DEFAULT_HEAD.slice(), rows = [], sortCol = -1, sortDir = 1;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const DATE_RE = /^\d{1,2}\/\d{1,2}\/\d{4}/;
+const pad = n => String(n).padStart(2,"0");
 
 /* ---------- Tema ---------- */
 function setTheme(t){
-  const r = document.documentElement;
+  const r=document.documentElement;
   if(t==="light"||t==="dark") r.setAttribute("data-theme",t); else r.removeAttribute("data-theme");
   document.querySelectorAll("#theme button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   try{ localStorage.setItem("kpp-theme",t); }catch(e){}
@@ -115,70 +116,23 @@ let saved="auto"; try{ saved=localStorage.getItem("kpp-theme")||"auto"; }catch(e
 setTheme(saved);
 
 /* ---------- Util ---------- */
-const cell = c => (!c ? "" : (c.f!=null && c.f!=="") ? String(c.f) : (c.v==null ? "" : String(c.v)));
-const pct = s => parseFloat(String(s).replace("%","").replace(",","."))||0;
-const isoDate = s => { const m=String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m?`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`:""; };
-const ts = s => { const m=String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s*(\d+):(\d+):(\d+)/); return m?new Date(m[3],m[2]-1,m[1],m[4],m[5],m[6]).getTime():0; };
-
-/* ---------- Filter di atas kolom ---------- */
-const F = {a:"", b:"", c:"", n:""};
-function buildFilterRow(){
-  const uniq = i => [...new Set(rows.map(r=>r[i]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"}));
-  const sel = (k,vals) => `<select data-k="${k}"><option value="">Semua</option>${vals.map(v=>`<option${F[k]===v?" selected":""}>${esc(v)}</option>`).join("")}</select>`;
-  $("frow").innerHTML = [
-    `<input data-k="a" type="date" value="${esc(F.a)}" title="Filter tanggal">`,
-    sel("b",uniq(1)),
-    `<input data-k="c" type="search" placeholder="Cari…" value="${esc(F.c)}">`,
-    `<input data-k="n" type="search" placeholder="Cari…" value="${esc(F.n)}">`
-  ].map(h=>`<th>${h}</th>`).join("");
-  $("frow").querySelectorAll("[data-k]").forEach(el=>{
-    el.addEventListener(el.tagName==="SELECT"||el.type==="date"?"change":"input",()=>{
-      F[el.dataset.k]=el.value;
-      if(el.dataset.k==="n") $("q").value=el.value;
-      render();
-    });
-  });
+function cell(c){
+  if(!c) return "";
+  if(c.f!=null && c.f!=="") return String(c.f);
+  if(c.v==null) return "";
+  const m=String(c.v).match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)/);
+  if(m) return `${pad(m[3])}/${pad(+m[2]+1)}/${m[1]}`+(m[4]!=null?` ${m[4]}:${pad(m[5])}:${pad(m[6])}`:"");
+  return String(c.v);
 }
-$("q").addEventListener("input",()=>{
-  F.n=$("q").value;
-  const el=document.querySelector('#frow [data-k="n"]'); if(el) el.value=F.n;
-  render();
-});
-
-function renderHead(){
-  $("head").innerHTML = heads.map((h,i)=>`<th data-i="${i}" class="${sortCol===i?"s"+(sortDir<0?" d":""):""}">${esc(h)}</th>`).join("");
-  syncSort();
-  $("head").querySelectorAll("th").forEach(th=>th.onclick=()=>{
-    const i=+th.dataset.i; sortDir=(sortCol===i)?-sortDir:1; sortCol=i; renderHead(); render();
-  });
-}
-
-function syncSort(){
-  $("sc").innerHTML='<option value="-1">Urutan sheet (default)</option>'+heads.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join("");
-  $("sc").value=String(sortCol);
-  $("sd").textContent=sortDir>0?"▲ Naik":"▼ Turun";
-  $("sd").disabled=sortCol<0;
-}
-$("sc").onchange=()=>{ sortCol=+$("sc").value; sortDir=sortCol===0?-1:1; renderHead(); render(); };
-$("sd").onclick=()=>{ sortDir=-sortDir; renderHead(); render(); };
-
-function filtered(){
-  const lc = s => s.trim().toLowerCase();
-  const c=lc(F.c), n=lc(F.n);
-  let out = rows.filter(r =>
-    (!F.a || isoDate(r[0])===F.a) &&
-    (!F.b || r[1]===F.b) &&
-    (!c || r[2].toLowerCase().includes(c)) &&
-    (!n || r[3].toLowerCase().includes(n))
-      );
-  if(sortCol>=0){
-    out = out.slice().sort((x,y)=>{
-      const a=x[sortCol], b=y[sortCol];
-      if(sortCol===0) return (ts(a)-ts(b))*sortDir;
-      return a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"})*sortDir;
-    });
-  }
-  return out;
+const isoDate = s => { const m=String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m?`${m[3]}-${pad(m[2])}-${pad(m[1])}`:""; };
+const ts = s => { const m=String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s*(\d+):(\d+):(\d+)/); return m?new Date(m[3],m[2]-1,m[1],m[4],m[5],m[6]).getTime():(isoDate(s)?new Date(isoDate(s)).getTime():0); };
+const todayISO = () => { const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+function resolveLink(v){
+  v=(v||"").trim();
+  if(/^https?:\/\//i.test(v)) return v;
+  if(/^(www\.|docs\.google\.com|drive\.google\.com)/i.test(v)) return "https://"+v;
+  if(/^[A-Za-z0-9_-]{25,}$/.test(v)) return "https://drive.google.com/open?id="+v;
+  return "";
 }
 function hl(text,q){
   if(!q) return esc(text);
@@ -186,102 +140,231 @@ function hl(text,q){
   if(i<0) return esc(text);
   return esc(text.slice(0,i))+"<mark>"+esc(text.slice(i,i+q.length))+"</mark>"+esc(text.slice(i+q.length));
 }
-function resolveLink(v){
-  v=(v||"").trim();
-  if(/^https?:\/\//i.test(v)) return v;
-  if(/^(www\.|docs\.google\.com|drive\.google\.com)/i.test(v)) return "https://"+v;
-  if(/^[A-Za-z0-9_-]{25,}$/.test(v)) return "https://drive.google.com/open?id="+v; // ID file Drive
-  return "";
-}
-function nameLink(r,q){
-  const u=resolveLink(r[4]);
-  const txt=hl(r[3],q);
-  if(u) return `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="Buka link">${txt}</a>`;
-  const raw=(r[4]||"").trim();
-  return `<span title="${raw?"Isi sumber link bukan alamat web: "+esc(raw):"Sumber link kosong"}">${txt}</span>`;
-}
-function render(){
-  const data=filtered(), q=F.n.trim().toLowerCase(), c=F.c.trim().toLowerCase();
-  const noLink=data.filter(r=>!resolveLink(r[4])).length;
-  $("stat").textContent=`Menampilkan ${data.length} dari ${rows.length} data`+(noLink?` · ${noLink} baris tanpa link (sumber link kosong/bukan link)`:"");
-  if(!data.length){ $("body").innerHTML='<tr><td class="msg" colspan="4">Tidak ada data yang cocok.</td></tr>'; return; }
-  $("body").innerHTML=data.map(r=>`<tr${newKeys.has(rk(r))?' class="new"':''}>
-    <td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${hl(r[2],c)}</td>
-    <td>${nameLink(r,q)}</td>
-  </tr>`).join("");
+const rk = r => r.join("|");
+
+/* ---------- State per menu ---------- */
+const states = {};
+VIEWS.forEach(cfg => states[cfg.key] = {
+  cfg, cols: cfg.cols ? cfg.cols.map((c,i)=>({...c,idx:i})) : [],
+  rows:[], F:{}, q:"", todayOnly:false, sortCol:-1, sortDir:1,
+  newKeys:new Set(), first:true, loading:false, sig:"", err:""
+});
+let S = states[VIEWS[0].key];
+let timer = null;
+
+const dateCol = () => S.cols.find(c=>c.type==="date");
+const isToday = r => { const d=dateCol(); return !!d && isoDate(r[d.idx])===todayISO(); };
+
+function detectCols(json, rows){
+  const out=[];
+  json.table.cols.forEach((c,j)=>{
+    const vals=rows.map(r=>r[j]).filter(Boolean);
+    if(!vals.length) return;
+    let type;
+    if(vals.filter(v=>DATE_RE.test(v)).length>=vals.length*0.9) type="date";
+    else if(vals.filter(v=>/^https?:\/\//i.test(v)).length>=vals.length*0.8) type="url";
+    else if(new Set(vals).size<=20) type="select";
+    else type="text";
+    out.push({idx:j,type,label:(c.label||"").trim()});
+  });
+  let selN=0;
+  out.forEach(c=>{
+    if(c.label){ c.name=c.label; return; }
+    if(c.type==="date") c.name="Timestamp";
+    else if(c.type==="url") c.name="Dokumen";
+    else if(c.type==="select") c.name = rows.some(r=>/HARI INI/i.test(r[c.idx])) ? "STATUS" : (selN++ ? "KETERANGAN" : "REGION");
+    else c.name="Kolom "+(c.idx+1);
+  });
+  return out;
 }
 
 /* ---------- Muat data ---------- */
-const rk = r => r[0]+"|"+r[2]+"|"+r[3];
-let newKeys = new Set(), loading = false, firstLoad = true, lastSig = "", timer = null;
-
 async function load(silent){
-  if(loading) return;
-  loading = true;
-  if(!silent) $("body").innerHTML='<tr><td class="msg" colspan="4">Memuat data…</td></tr>';
+  const st=S, cfg=st.cfg;
+  if(st.loading) return;
+  st.loading=true;
+  if(!silent && st===S) $("body").innerHTML=`<tr><td class="msg" colspan="${Math.max(st.cols.length,1)}">Memuat data…</td></tr>`;
   try{
-    const res=await fetch(URL_DATA+"&_="+Date.now(),{cache:"no-store"});
+    const url=`https://docs.google.com/spreadsheets/d/${cfg.sheet}/gviz/tq?tqx=out:json&gid=${cfg.gid}&headers=1&tq=${encodeURIComponent(cfg.query)}&_=${Date.now()}`;
+    const res=await fetch(url,{cache:"no-store"});
     const txt=await res.text();
     const json=JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1));
     if(json.status==="error") throw new Error(json.errors?.[0]?.detailed_message||"Gagal membaca sheet");
-    const newHeads=DEFAULT_HEAD.slice();
-    const newRows=json.table.rows.map(r=>[...DEFAULT_HEAD,"O"].map((_,i)=>cell(r.c[i]))).filter(r=>r.some(v=>v!==""));
+    const n=json.table.cols.length;
+    const newRows=json.table.rows.map(r=>Array.from({length:n},(_,j)=>cell(r.c[j]))).filter(r=>r.some(v=>v!==""));
 
     let added=0;
-    if(!firstLoad){
-      const old=new Set(rows.map(rk));
-      newKeys=new Set(newRows.filter(r=>!old.has(rk(r))).map(rk));
-      added=newKeys.size;
-      setTimeout(()=>{ newKeys=new Set(); },5000);
+    if(!st.first){
+      const old=new Set(st.rows.map(rk));
+      st.newKeys=new Set(newRows.filter(r=>!old.has(rk(r))).map(rk));
+      added=st.newKeys.size;
+      setTimeout(()=>{ st.newKeys=new Set(); },5000);
     }
-    const changed = firstLoad || added>0 || newRows.length!==rows.length || JSON.stringify(newRows)!==JSON.stringify(rows);
-    heads=newHeads; rows=newRows;
+    const changed = st.first || JSON.stringify(newRows)!==JSON.stringify(st.rows);
+    st.rows=newRows; st.err="";
+    if(!cfg.cols) st.cols=detectCols(json,newRows);
 
-    const uniq=i=>[...new Set(rows.map(r=>r[i]).filter(Boolean))].sort().join("|");
-    const sig=uniq(1);
-    if(firstLoad || sig!==lastSig){ buildFilterRow(); lastSig=sig; }
-    if(firstLoad || changed){ renderHead(); render(); }
-    firstLoad=false;
-    setUpd(added>0 ? `+${added} data baru` : "");
+    const sig=st.cols.map(c=>c.name+":"+(c.type==="select"?[...new Set(newRows.map(r=>r[c.idx]).filter(Boolean))].sort().join(","):"")).join("#");
+    const rebuild = st.first || sig!==st.sig;
+    st.sig=sig; st.first=false;
+    if(st===S){
+      if(rebuild){ buildFilterRow(); renderHead(); }
+      if(rebuild || changed) render();
+      setUpd(added>0?`+${added} data baru`:"");
+    }
   }catch(e){
-    if(silent && rows.length){
-      setUpd("gagal memperbarui, mencoba lagi…", true);
-    }else{
-      $("body").innerHTML=`<tr><td class="msg err" colspan="4">Gagal memuat data: ${esc(e.message)}<br><small>Pastikan sheet dibagikan "Anyone with the link – Viewer" dan kamu terhubung ke internet.</small></td></tr>`;
-      $("stat").textContent=""; setUpd("", true);
+    st.err=e.message;
+    if(st===S){
+      if(silent && st.rows.length) setUpd("gagal memperbarui, mencoba lagi…",true);
+      else{
+        $("body").innerHTML=`<tr><td class="msg err" colspan="${Math.max(st.cols.length,1)}">Gagal memuat data: ${esc(e.message)}<br><small>Pastikan sheet dibagikan "Anyone with the link – Viewer" dan kamu terhubung ke internet.</small></td></tr>`;
+        $("stat").textContent=""; setUpd("",true);
+      }
     }
-  }finally{ loading=false; }
+  }finally{ st.loading=false; }
 }
-
-function setUpd(extra, off){
+function setUpd(extra,off){
   const t=new Date().toLocaleTimeString("id-ID");
-  const on = !off && +$("ar").value>0;
+  const on=!off && +$("ar").value>0;
   $("upd").innerHTML=`<span class="live${on?"":" off"}"></span>${on?"Live":"Manual"} · diperbarui ${t}${extra?" · <b>"+esc(extra)+"</b>":""}`;
 }
 function setAuto(){
   clearInterval(timer);
   const sec=+$("ar").value;
-  if(sec>0) timer=setInterval(()=>{ if(!document.hidden) load(true); }, sec*1000);
-  if(!firstLoad) setUpd("");
+  if(sec>0) timer=setInterval(()=>{ if(!document.hidden) load(true); },sec*1000);
+  if(!S.first) setUpd("");
 }
 $("ar").onchange=setAuto;
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden && +$("ar").value>0) load(true); });
 
-$("reset").onclick=()=>{
-  Object.assign(F,{a:"",b:"",c:"",n:""});
-  $("q").value=""; sortCol=-1; buildFilterRow(); renderHead(); render();
-};
+/* ---------- Filter, urutan, tampilan ---------- */
+function buildFilterRow(){
+  const uniq=i=>[...new Set(S.rows.map(r=>r[i]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"}));
+  $("frow").innerHTML=S.cols.map(c=>{
+    let h="";
+    if(c.type==="date") h=`<input data-k="${c.idx}" type="date" value="${esc(S.F[c.idx]||"")}" title="Filter tanggal">`;
+    else if(c.type==="select") h=`<select data-k="${c.idx}"><option value="">Semua</option>${uniq(c.idx).map(v=>`<option${S.F[c.idx]===v?" selected":""}>${esc(v)}</option>`).join("")}</select>`;
+    else if(c.type==="text"){
+      const k=c.idx===S.cfg.searchCol?"q":c.idx;
+      h=`<input data-k="${k}" type="search" placeholder="Cari…" value="${esc(k==="q"?S.q:(S.F[c.idx]||""))}">`;
+    }
+    return `<th>${h}</th>`;
+  }).join("");
+  $("frow").querySelectorAll("[data-k]").forEach(el=>{
+    el.addEventListener(el.tagName==="SELECT"||el.type==="date"?"change":"input",()=>{
+      const k=el.dataset.k;
+      if(k==="q"){ S.q=el.value; $("q").value=el.value; } else S.F[k]=el.value;
+      render();
+    });
+  });
+}
+$("q").addEventListener("input",()=>{
+  S.q=$("q").value;
+  const el=document.querySelector('#frow [data-k="q"]'); if(el) el.value=S.q;
+  render();
+});
+function renderHead(){
+  $("head").innerHTML=S.cols.map((c,i)=>`<th data-i="${i}" class="${S.sortCol===i?"s"+(S.sortDir<0?" d":""):""}">${esc(c.name)}</th>`).join("");
+  $("head").querySelectorAll("th").forEach(th=>th.onclick=()=>{
+    const i=+th.dataset.i; S.sortDir=(S.sortCol===i)?-S.sortDir:1; S.sortCol=i; renderHead(); render();
+  });
+  $("sc").innerHTML='<option value="-1">Urutan sheet (default)</option>'+S.cols.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join("");
+  $("sc").value=String(S.sortCol);
+  $("sd").textContent=S.sortDir>0?"▲ Naik":"▼ Turun";
+  $("sd").disabled=S.sortCol<0;
+}
+$("sc").onchange=()=>{ S.sortCol=+$("sc").value; const c=S.cols[S.sortCol]; S.sortDir=(c&&c.type==="date")?-1:1; renderHead(); render(); };
+$("sd").onclick=()=>{ S.sortDir=-S.sortDir; renderHead(); render(); };
+
+function filtered(){
+  const lc=s=>String(s).trim().toLowerCase(), q=lc(S.q);
+  const searchIdx = S.cfg.searchCol!=null ? [S.cfg.searchCol] : S.cols.filter(c=>c.type!=="url").map(c=>c.idx);
+  let out=S.rows.filter(r=>{
+    if(S.todayOnly && !isToday(r)) return false;
+    for(const c of S.cols){
+      const f=S.F[c.idx]; if(!f) continue;
+      const v=r[c.idx]||"";
+      if(c.type==="date"){ if(isoDate(v)!==f) return false; }
+      else if(c.type==="select"){ if(v!==f) return false; }
+      else if(c.type==="text"){ if(!v.toLowerCase().includes(lc(f))) return false; }
+    }
+    if(q && !searchIdx.some(i=>(r[i]||"").toLowerCase().includes(q))) return false;
+    return true;
+  });
+  if(S.sortCol>=0){
+    const c=S.cols[S.sortCol];
+    out=out.slice().sort((x,y)=>{
+      const a=x[c.idx]||"", b=y[c.idx]||"";
+      if(c.type==="date") return (ts(a)-ts(b))*S.sortDir;
+      return a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"})*S.sortDir;
+    });
+  }
+  return out;
+}
+function tdFor(c,r,q){
+  const v=r[c.idx]||"";
+  if(c.type==="url"){ const u=resolveLink(v); return `<td>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Buka dokumen ↗</a>`:""}</td>`; }
+  if(c.linkFrom!=null){
+    const u=resolveLink(r[c.linkFrom]), txt=hl(v,q);
+    if(u) return `<td><a href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="Buka link">${txt}</a></td>`;
+    const raw=(r[c.linkFrom]||"").trim();
+    return `<td><span title="${raw?"Isi sumber link bukan alamat web: "+esc(raw):"Sumber link kosong"}">${txt}</span></td>`;
+  }
+  if(c.type==="select" && /^(hari ini|sudah lewat)$/i.test(v.trim()))
+    return `<td><span class="b ${/hari ini/i.test(v)?"ok":"cek"}">${esc(v)}</span></td>`;
+  const hi = S.cfg.searchCol==null ? true : c.idx===S.cfg.searchCol;
+  return `<td>${hi?hl(v,q):esc(v)}</td>`;
+}
+function render(){
+  const data=filtered(), q=S.q.trim().toLowerCase();
+  const lf=S.cols.find(c=>c.linkFrom!=null);
+  const noLink=lf?data.filter(r=>!resolveLink(r[lf.linkFrom])).length:0;
+  $("stat").textContent=`Menampilkan ${data.length} dari ${S.rows.length} data`+(noLink?` · ${noLink} baris tanpa link (sumber link kosong/bukan link)`:"");
+  const hasDate=!!dateCol();
+  $("today").style.display=hasDate?"":"none";
+  $("today").classList.toggle("on",S.todayOnly);
+  $("tc").textContent=hasDate?`(${S.rows.filter(isToday).length})`:"";
+  const span=Math.max(S.cols.length,1);
+  if(!data.length){
+    $("body").innerHTML=`<tr><td class="msg" colspan="${span}">${S.todayOnly?"Belum ada respon yang masuk hari ini.":"Tidak ada data yang cocok."}</td></tr>`;
+    return;
+  }
+  $("body").innerHTML=data.map(r=>`<tr${S.newKeys.has(rk(r))?' class="new"':''}>${S.cols.map(c=>tdFor(c,r,q)).join("")}</tr>`).join("");
+}
+
+$("today").onclick=()=>{ S.todayOnly=!S.todayOnly; render(); };
+$("reset").onclick=()=>{ S.F={}; S.q=""; S.todayOnly=false; S.sortCol=-1; S.sortDir=1; $("q").value=""; buildFilterRow(); renderHead(); render(); };
 $("reload").onclick=()=>load(false);
 $("csv").onclick=()=>{
   const q=s=>`"${String(s).replace(/"/g,'""')}"`;
-  const csv=[[...heads,"URL Link"],...filtered()].map(r=>[...r.slice(0,4),r[4]||""].map(q).join(",")).join("\n");
+  const lf=S.cols.find(c=>c.linkFrom!=null);
+  const head=[...S.cols.map(c=>c.name),...(lf?["URL Link"]:[])];
+  const body=filtered().map(r=>[...S.cols.map(c=>r[c.idx]||""),...(lf?[resolveLink(r[lf.linkFrom])]:[])]);
+  const csv=[head,...body].map(r=>r.map(q).join(",")).join("\n");
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
-  a.download="dokumentasi-kpp.csv"; a.click();
+  a.download=`${S.cfg.key}.csv`; a.click();
 };
 
-buildFilterRow(); renderHead();
-load(false).then(setAuto);
+/* ---------- Menu ---------- */
+function setView(key){
+  S=states[key];
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.k===key));
+  $("ttl").textContent=S.cfg.title;
+  $("ql").textContent=S.cfg.searchLabel;
+  $("q").placeholder=S.cfg.searchCol!=null?"Ketik untuk mencari…":"Ketik untuk mencari di semua kolom…";
+  $("q").value=S.q;
+  buildFilterRow(); renderHead();
+  if(S.first){ $("body").innerHTML=`<tr><td class="msg" colspan="${Math.max(S.cols.length,1)}">Memuat data…</td></tr>`; $("stat").textContent=""; $("upd").textContent=""; $("today").style.display=S.cols.some(c=>c.type==="date")?"":"none"; $("tc").textContent=""; load(false); }
+  else{ render(); setUpd(""); load(true); }
+  try{ location.hash=key; }catch(e){}
+}
+$("nav").innerHTML=VIEWS.map(v=>`<button data-k="${v.key}">${esc(v.menu)}</button>`).join("");
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>setView(b.dataset.k));
+
+const h=(location.hash||"").replace("#","");
+setView(states[h]?h:VIEWS[0].key);
+setAuto();
 </script>
 </body>
 </html>
